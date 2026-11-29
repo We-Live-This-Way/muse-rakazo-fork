@@ -3,15 +3,17 @@ import type { ModelCatalogEntry, ModelCredential, RpcOutput } from "@rakazo/cont
 /**
  * How full a chat's model context is, from the server's own usage records: the prompt the
  * model last read for this bot (uncached input + cache read + cache write) plus the reply it
- * wrote, against that model's context window. Nothing here is estimated: when either number is
- * missing the meter is not shown.
+ * wrote, against that model's context window. Nothing here is estimated: a missing number shows
+ * as a dash.
  */
 export type ContextMeterData = {
-  usedTokens: number;
-  contextWindow: number;
-  /** 0–100, rounded; a full window reads 100 even when the count runs past it. */
-  percent: number;
-  model: string;
+  /** Null when the server has no recent answer recorded for the bot. */
+  usedTokens: number | null;
+  /** Null when neither the connection nor the catalog gives the model's window. */
+  contextWindow: number | null;
+  /** 0-100, rounded; null unless both figures are known. */
+  percent: number | null;
+  model: string | null;
 };
 
 type UsageRecord = RpcOutput<"usage/list">[number];
@@ -91,25 +93,48 @@ export function contextWindowFor(
   return catalog.find((entry) => entry.provider === provider && entry.id === model)?.contextWindow;
 }
 
+/** The model a chat answers with when it has no recorded call yet: the bot's own, else the Space default. */
+export type ChatModelRef = { provider: string; model: string };
+
+export function chatModelRef(
+  bot: { modelProvider?: string | null; modelId?: string | null } | undefined,
+  me: { defaultProvider?: string | null; defaultModel?: string | null } | undefined,
+): ChatModelRef | undefined {
+  if (bot?.modelProvider && bot.modelId) return { provider: bot.modelProvider, model: bot.modelId };
+  if (me?.defaultProvider && me.defaultModel)
+    return { provider: me.defaultProvider, model: me.defaultModel };
+  return undefined;
+}
+
+/**
+ * Always a meter for a bot chat: each figure the server can back is filled in, and a missing one
+ * stays null so the strip shows a dash for it instead of disappearing.
+ */
 export function computeContextMeter(
   botId: string | undefined,
   records: readonly UsageLike[] | undefined,
   catalog: readonly CatalogLike[] | undefined,
   credentials: readonly CredentialLike[] | undefined,
+  fallbackModel?: ChatModelRef,
 ): ContextMeterData | null {
-  if (!botId || !records || !catalog) return null;
-  const latest = latestBotAnswer(records, botId);
-  if (!latest) return null;
-  const usedTokens = contextTokensOf(latest);
-  const contextWindow = contextWindowFor(latest.provider, latest.model, catalog, credentials ?? []);
-  if (usedTokens === null || !contextWindow) return null;
-  const percent = Math.min(100, Math.max(0, Math.round((usedTokens / contextWindow) * 100)));
-  return { usedTokens, contextWindow, percent, model: latest.model };
+  if (!botId) return null;
+  const latest = records ? latestBotAnswer(records, botId) : null;
+  const usedTokens = latest ? contextTokensOf(latest) : null;
+  const ref = latest ? { provider: latest.provider, model: latest.model } : fallbackModel;
+  const contextWindow =
+    (ref && catalog
+      ? contextWindowFor(ref.provider, ref.model, catalog, credentials ?? [])
+      : undefined) ?? null;
+  const percent =
+    usedTokens !== null && contextWindow
+      ? Math.min(100, Math.max(0, Math.round((usedTokens / contextWindow) * 100)))
+      : null;
+  return { usedTokens, contextWindow, percent, model: ref?.model ?? null };
 }
 
-/** "81k", "1000k", "950", "1.2M" style counts, short enough for the composer's side gaps. */
+/** "950", "81k", "1.05M" style counts, short enough for the composer's side gaps. */
 export function formatTokenCount(tokens: number): string {
   if (tokens < 1000) return String(Math.max(0, Math.round(tokens)));
-  if (tokens < 10_000_000) return `${Math.round(tokens / 1000)}k`;
-  return `${(tokens / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+  if (tokens < 999_500) return `${Math.round(tokens / 1000)}k`;
+  return `${(tokens / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`;
 }

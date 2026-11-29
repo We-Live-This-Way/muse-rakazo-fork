@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chatModelRef,
   computeContextMeter,
   contextTokensOf,
   contextWindowFor,
@@ -59,26 +60,60 @@ describe("context meter", () => {
     expect(contextWindowFor("xai", "unknown", catalog, [])).toBeUndefined();
   });
 
-  it("builds the meter and hides it when a number is missing", () => {
+  it("builds the meter from the newest answer and its model's window", () => {
     expect(computeContextMeter("bot_1", [record()], catalog, [])).toEqual({
       usedTokens: 81_000,
       contextWindow: 1_000_000,
       percent: 8,
       model: "grok-4",
     });
-    expect(computeContextMeter("bot_1", [record({ model: "other" })], catalog, [])).toBeNull();
-    expect(computeContextMeter("bot_1", [], catalog, [])).toBeNull();
-    expect(computeContextMeter(undefined, [record()], catalog, [])).toBeNull();
-    expect(computeContextMeter("bot_1", undefined, catalog, [])).toBeNull();
     expect(
       computeContextMeter("bot_1", [record({ inputTokens: 2_000_000 })], catalog, [])?.percent,
     ).toBe(100);
   });
 
+  it("keeps the meter with dashes when a figure is missing, never inventing one", () => {
+    expect(computeContextMeter(undefined, [record()], catalog, [])).toBeNull();
+    // No recent answer: the window still comes from the bot's own model.
+    expect(
+      computeContextMeter("bot_1", [], catalog, [], { provider: "xai", model: "grok-4" }),
+    ).toEqual({ usedTokens: null, contextWindow: 1_000_000, percent: null, model: "grok-4" });
+    // Usage could not be read at all.
+    expect(computeContextMeter("bot_1", undefined, catalog, [])).toEqual({
+      usedTokens: null,
+      contextWindow: null,
+      percent: null,
+      model: null,
+    });
+    // A model the catalog has no window for.
+    expect(computeContextMeter("bot_1", [record({ model: "other" })], catalog, [])).toEqual({
+      usedTokens: 81_000,
+      contextWindow: null,
+      percent: null,
+      model: "other",
+    });
+  });
+
+  it("falls back from the bot's model to the Space default", () => {
+    expect(chatModelRef({ modelProvider: "a", modelId: "m" }, undefined)).toEqual({
+      provider: "a",
+      model: "m",
+    });
+    expect(
+      chatModelRef(
+        { modelProvider: null, modelId: null },
+        { defaultProvider: "b", defaultModel: "n" },
+      ),
+    ).toEqual({ provider: "b", model: "n" });
+    expect(chatModelRef(undefined, { defaultProvider: null, defaultModel: null })).toBeUndefined();
+  });
+
   it("formats counts short", () => {
     expect(formatTokenCount(950)).toBe("950");
     expect(formatTokenCount(81_000)).toBe("81k");
-    expect(formatTokenCount(1_000_000)).toBe("1000k");
+    expect(formatTokenCount(90_507)).toBe("91k");
+    expect(formatTokenCount(1_048_576)).toBe("1.05M");
+    expect(formatTokenCount(1_000_000)).toBe("1M");
     expect(formatTokenCount(12_000_000)).toBe("12M");
   });
 });

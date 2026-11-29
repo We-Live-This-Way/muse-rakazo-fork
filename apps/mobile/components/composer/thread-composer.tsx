@@ -51,7 +51,7 @@ import type { ComposerSnapshot } from "../../lib/thread/send/thread-feedback";
 import { BotAvatar } from "../bots/bot-avatar";
 import { GlassSurface } from "../native/glass-surface";
 import { NativeSymbol } from "../native/native-symbol";
-import { ContextMeterSide, ContextMeterStrip } from "../thread/context-meter";
+import { ContextMeterStrip } from "../thread/context-meter";
 import { ModelChip, TrailingControls } from "./composer-model-chip";
 import { DictationBar } from "./dictation-bar";
 
@@ -103,7 +103,7 @@ type ThreadComposerProps = {
   onEmptied?: () => void;
   /** The chat's model, shown in the box when the person turned the model picker on. */
   model?: ComposerModel;
-  /** How full the chat's context is; hidden when the server gives no real figure. */
+  /** How full the chat's context is, shown as a strip over the input; dashes for figures the server lacks. */
   contextMeter?: ContextMeterData | null;
 };
 
@@ -144,7 +144,6 @@ export function ThreadComposer({
   const inputRef = useRef<TextInputInstance>(null);
   const [saved] = useState(() => readComposerDraft(draftScope));
   const [draft, setDraft] = useState(saved.text);
-  const [inputFocused, setInputFocused] = useState(false);
   const [emptyRowHeight, setEmptyRowHeight] = useState<number>();
   // Text past one line moves the model, dictation and send to a row under it until the box empties.
   const [wrapped, setWrapped] = useState(false);
@@ -458,11 +457,6 @@ export function ThreadComposer({
   const pillInset = stacked ? 0 : (lineHeight - composerPillStyle.height) / 2;
 
   const canSend = Boolean(draft.trim()) || selectedSkill !== null || attachmentIds.length > 0;
-  // At rest (not typing, nothing in the box) the input narrows and the context meter takes the
-  // gaps on either side; while typing the meter moves to a thin line over the input.
-  const composerIdle =
-    !inputFocused && !draft && selectedSkill === null && attachmentIds.length === 0 && !recording;
-  const meterBeside = Boolean(contextMeter) && composerIdle;
   useEffect(() => {
     if (!sendAfterDictation || recording) return;
     setSendAfterDictation(false);
@@ -638,11 +632,8 @@ export function ThreadComposer({
           ))}
         </ScrollView>
       ) : null}
-      {contextMeter && !meterBeside ? <ContextMeterStrip meter={contextMeter} /> : null}
+      {contextMeter ? <ContextMeterStrip meter={contextMeter} /> : null}
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginTop: 8 }}>
-        {meterBeside ? (
-          <ContextMeterSide meter={contextMeter} side="start" lift={lineHeight} />
-        ) : null}
         <MenuView
           actions={attachActions}
           colorScheme={colorScheme}
@@ -780,8 +771,6 @@ export function ThreadComposer({
                 // The iOS file-drop module attaches images pasted into this field only.
                 testID="chat-composer"
                 onChangeText={updateDraft}
-                onFocus={() => setInputFocused(true)}
-                onBlur={() => setInputFocused(false)}
                 selection={selection}
                 onSelectionChange={(event) => {
                   const next = event.nativeEvent.selection;
@@ -950,9 +939,6 @@ export function ThreadComposer({
             </TrailingControls>
           )}
         </GlassSurface>
-        {meterBeside ? (
-          <ContextMeterSide meter={contextMeter} side="end" lift={lineHeight} />
-        ) : null}
       </View>
     </>
   );

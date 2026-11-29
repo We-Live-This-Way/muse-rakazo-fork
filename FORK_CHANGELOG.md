@@ -1,5 +1,24 @@
 # Rakazo Fork — Changelog
 
+## 1.0.22 (versionCode 14) — 2026-11-29
+
+### Context meter always visible
+
+- 1.0.21 hid the meter whenever either figure was missing, and on real servers the used figure
+  often is: `usage/list` returns only the member's newest 100 usage records in the Space, and
+  every model call of a run (each tool step) is its own record, so one busy bot pushes every
+  other bot out of the window. On the laptop server one bot's afternoon filled 71 of the 100 and
+  Dario had none, so Dario's chat showed no meter at all.
+- The meter is now a thin full-width strip directly above the message box, always shown in a
+  one-to-one bot chat, idle or typing. The narrowed-input split layout from 1.0.21 is removed and
+  the input is back to its normal width.
+- A missing figure shows as a dash (`—% … — / 1.05M`) instead of hiding the strip. Nothing is
+  estimated.
+- The window no longer depends on a recent usage record: without one it comes from the bot's own
+  model, else the Space default model (`bots/get`, `me`), looked up in the connection settings
+  and the server catalog as before.
+- Counts of a million or more read as `1.05M`.
+
 ## 1.0.21 (versionCode 13) — 2026-11-29
 
 Phone layout only.
@@ -7,9 +26,8 @@ Phone layout only.
 ### Context meter in every bot chat
 
 - Shows how full the chat's model context is, e.g. `8%` with a fill bar and `81k/1000k`.
-- At rest (box empty, not typing) the input narrows and the meter sits beside it: percent and
-  fill bar in the left gap, token count in the right gap. While typing, the meter moves to a thin
-  line just above the input.
+- (1.0.21 layout, replaced in 1.0.22) At rest the input narrowed with the meter beside it;
+  while typing the meter sat in a thin line above the input.
 - Numbers come from the server, nothing is estimated:
   - **Used**: the newest `answer` usage record for the chat's bot from `usage/list`
     (uncached input + cache read + cache write of that model call, plus the reply it wrote), i.e.
