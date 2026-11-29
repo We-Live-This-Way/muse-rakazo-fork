@@ -40,6 +40,7 @@ import { useAppForeground } from "../../lib/platform/app-foreground";
 import { rpcQuery } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { useInboxBot } from "../../lib/search/search-inbox";
+import { useContextMeter } from "../../lib/thread/context-meter";
 import {
   THREAD_HEADER_PILL_BOTTOM_INSET,
   threadColumnPadding,
@@ -272,6 +273,10 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   // Until the chat's own roster arrives, the bot as the inbox last loaded it.
   const inboxBot = useInboxBot(botId);
   const composerModel = useComposerModel(inGroup ? undefined : botId);
+  const contextMeter = useContextMeter(
+    inGroup || readOnly ? undefined : botId,
+    `${visibleMessages.length}:${visibleMessages[visibleMessages.length - 1]?.id ?? ""}`,
+  );
   const titleBot = currentBot ?? inboxBot;
   // Without a name yet (a notification can leave it out), the title shows a placeholder.
   const titleName = currentBot?.name ?? name ?? inboxBot?.name;
@@ -697,6 +702,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
               onSlashAction={composer.runSlashAction}
               onEmptied={composer.composerEmptied}
               model={composerModel}
+              contextMeter={contextMeter}
             />
           </ThreadComposerDock>
         </View>

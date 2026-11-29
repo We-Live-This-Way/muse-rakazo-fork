@@ -1,5 +1,43 @@
 # Rakazo Fork — Changelog
 
+## 1.0.21 (versionCode 13) — 2026-11-29
+
+Phone layout only.
+
+### Context meter in every bot chat
+
+- Shows how full the chat's model context is, e.g. `8%` with a fill bar and `81k/1000k`.
+- At rest (box empty, not typing) the input narrows and the meter sits beside it: percent and
+  fill bar in the left gap, token count in the right gap. While typing, the meter moves to a thin
+  line just above the input.
+- Numbers come from the server, nothing is estimated:
+  - **Used**: the newest `answer` usage record for the chat's bot from `usage/list`
+    (uncached input + cache read + cache write of that model call, plus the reply it wrote), i.e.
+    what the model last held in context.
+  - **Window**: the model's context window from a per-model setting on the provider's connection
+    (`models/credentials` → `modelSettings[model].contextWindow`), else the connection's own
+    `contextWindow` for that model, else the catalog's model card (`models/list`).
+  - Hidden when either number is missing (no usage yet, unknown window, group chats, read-only
+    chats). Refreshed when the screen gains focus and a couple of seconds after a new message.
+- Limitations: `usage/list` returns the newest 100 records of the signed-in member in the current
+  Space, so a bot that has not answered recently shows no meter. Usage records carry no thread id:
+  a bot's newest answer may come from a group or routine run rather than this chat.
+
+### Server switcher on the home screen
+
+- The top-left title shows the current server instead of the organization ("Personal").
+  Tapping it lists the saved servers (current one checked) and switches in one tap, keeping each
+  server's sign-in, using the same probe → unsent-message warning → `saveApiBase` path as the
+  Server screen. "Add server…" opens the Server screen. Organizations are still switched from
+  Account. The account circle (initials) still opens Account.
+
+### Build info
+
+- Package `com.welivethisway.rakazo`, version 1.0.21, versionCode 13, arm64-v8a only.
+- Signed with a new fork release key (the 1.0.19/1.0.20 keystore was not available), so this
+  build cannot update 1.0.20 in place: uninstall the old app first. Later builds signed with this
+  key will update in place.
+
 ## 1.0.20 (versionCode 12) — 2026-11-22
 
 ### First-launch server fix
