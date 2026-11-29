@@ -9,7 +9,7 @@ describe("connectedPluginsInstruction", () => {
         { displayName: "Code", connectorId: "apps", provider: "code" },
       ]),
     ).toBe(
-      "Connected plugins: Mail (apps:mail), Code (apps:code). Prefer those plugin tools over the computer browser or web search when reading app data (repos, releases, mail, calendar, and similar).",
+      "Connected plugins: Mail (apps:mail), Code (apps:code). Prefer these tools for app data.",
     );
   });
 

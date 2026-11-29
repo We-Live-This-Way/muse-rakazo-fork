@@ -1,5 +1,6 @@
 import type { Api, Model, MutableModels } from "@earendil-works/pi-ai";
 import { canonicalPiProviderId } from "@rakazo/contracts";
+import { getLogger } from "@rakazo/logging";
 
 /** Apply provider protocol capabilities before catalog and runtime selection. */
 export function applyPiModelCompatibility(models: MutableModels): MutableModels {
@@ -46,6 +47,30 @@ export function applyPiModelCompatibility(models: MutableModels): MutableModels 
           : model,
       );
     models.setProvider({ ...provider, getModels: () => guardedModels });
+  }
+  // pi-ai's bundled Mistral catalog wrongly lists deepseek-v4-1-flash-1017 as
+  // text-only (input: ["text"]). Mistral's own docs list text and image inputs
+  // for this model, and pi-ai's OpenRouter entry for the same model agrees.
+  // Correct the flag here until the bundled catalog catches up (models.dev has
+  // fixed it; pi-ai 1.5.2 still ships the old entry). Without this, Rakazo
+  // rejects image sends with "This model cannot read images."
+  const mistral = models.getProvider?.(canonicalPiProviderId("mistral"));
+  if (mistral) {
+    let found = false;
+    const correctedModels = mistral.getModels().map((model) => {
+      if (model.id !== "deepseek-v4-1-flash-1017") return model;
+      found = true;
+      const input: typeof model.input = ["text", "image"];
+      return { ...model, input };
+    });
+    if (!found) {
+      getLogger().warn(
+        "Mistral deepseek-v4-1-flash-1017 not found in the model catalog; vision override not applied.",
+      );
+    }
+    models.setProvider({ ...mistral, getModels: () => correctedModels });
+  } else {
+    getLogger().warn("Mistral provider not registered; vision override skipped.");
   }
   // Only OpenAI's own endpoints, and OpenRouter (which translates per model), accept the
   // developer role. Other chat templates know system/user/assistant/tool and reject the
