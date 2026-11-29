@@ -48,4 +48,14 @@ describe("provider compatibility boundaries", () => {
     expect(openai).toBeDefined();
     expect(applyPiModelCompatibility(original).getProvider("openai")).toBe(openai);
   });
+
+  // pi-ai's bundled Mistral catalog wrongly lists deepseek-v4-1-flash-1017 as text-only.
+  it("marks Mistral DeepSeek V4.1 Flash 1017 as image-capable", () => {
+    const models = applyPiModelCompatibility(builtinModels());
+    const model = models.getModel("mistral", "deepseek-v4-1-flash-1017");
+    expect(model).toBeDefined();
+    expect(model?.input).toContain("image");
+    // Anchoring guard: the override must not make every Mistral model image-capable.
+    expect(models.getModel("mistral", "codestral-latest")?.input).not.toContain("image");
+  });
 });
