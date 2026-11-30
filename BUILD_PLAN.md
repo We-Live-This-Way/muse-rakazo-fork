@@ -79,7 +79,7 @@ Step 3. Do not prebuild against the unedited upstream config.
    but OTA is disabled anyway, so it would need a rebuild regardless.
 6. **Pre-check from SCOPE.md (not a build step, but a go/no-go gate):** the
    laptop Rakazo API (port 3100) was bound to `127.0.0.1` only. The phone
-   needs `http://100.97.235.102:3100` over Tailscale. Verify the laptop bind
+   needs `http://100.64.0.10:3100` over Tailscale. Verify the laptop bind
    address before building, or the multi-server feature may be unusable on
    the phone even if the APK is perfect.
 
@@ -539,8 +539,8 @@ as "working" until the operator (or another tester with a phone) confirms them:
 2. **Launch:** first-run crash check (Hermes, GWP-ASan workaround, native
    modules), splash → sign-in screen, no immediate OTA prompt or update
    download (the disabled-updates behaviour in practice).
-3. **Sign-in:** sign in to the Maushaus server, then to the laptop server
-   (`http://100.97.235.102:3100` over Tailscale — depends on the Step 0.6
+3. **Sign-in:** sign in to the home server, then to the laptop server
+   (`http://100.64.0.10:3100` over Tailscale — depends on the Step 0.6
    bind-address fix), and confirm the LAN cleartext flag actually permits
    the `http://` connection in a release build.
 4. **Server switching on device:** the fork's actual feature (per-server
