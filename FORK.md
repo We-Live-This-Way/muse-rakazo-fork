@@ -8,7 +8,7 @@ Fork changes built by Muse:
 - **Saved servers** with optional labels and one seeded default entry (`https://rakazo.example.com` here; change `MAUSHAUS_API_BASE` in `apps/mobile/lib/api/saved-servers.ts` to your own server). On a first launch the app opens that default instead of the unreachable loopback URL.
 - **Calls and drafts:** an active call hangs up cleanly on a server switch, and the unsent-message warning covers switches.
 - **v1.0.20 session keys:** per-server session tokens use a SecureStore-safe encoded key, so switching servers can actually save the previous session on a real device.
-- **Brevity prompt and Mistral vision override:** every bot turn leads with Muse's short-answer rule and the tools-as-abilities line; `deepseek-v4-1-flash-1017` on Mistral is marked image-capable. See [docs/WLTW-CHANGES.md](docs/WLTW-CHANGES.md) for both changes and how maushaus upgrades from this fork without losing them.
+- **Brevity prompt and Mistral vision override:** every bot turn leads with Muse's short-answer rule and the tools-as-abilities line; `deepseek-v4-1-flash-1017` on Mistral is marked image-capable. See [docs/WLTW-CHANGES.md](docs/WLTW-CHANGES.md) for both changes and how to upgrade an existing server from this fork without losing them.
 - **Local Android build:** its own package id (so it installs next to the official app), EAS project id and over-the-air updates removed, and `apps/mobile/plugins/with-sdk-36.js` to build against Android SDK 36.
 
 ## Files changed from upstream
