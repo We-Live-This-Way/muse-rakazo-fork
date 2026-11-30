@@ -198,7 +198,7 @@ describe("saved servers", () => {
     store.set(
       KEY,
       JSON.stringify([
-        { apiBase: ONE, headers: {}, label: "  Maushaus  " },
+        { apiBase: ONE, headers: {}, label: "  Home server  " },
         { apiBase: TWO, headers: {}, label: "   " },
         {
           apiBase: "https://long.example.test",
