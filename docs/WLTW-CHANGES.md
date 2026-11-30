@@ -32,6 +32,12 @@ Files:
 
 ## 2. Mistral DeepSeek V4.1 Flash vision override
 
+This override is in this fork at commit
+[`83db192`](https://github.com/We-Live-This-Way/muse-rakazo-fork/commit/83db1920c3d66ec20361e867d346b5265fc81b35)
+on the `muse-v1.0.20` branch. The earlier standalone patch repo,
+[`muse-rakazo-vision-patch`](https://github.com/We-Live-This-Way/muse-rakazo-vision-patch),
+is archived; use this fork instead of re-applying that patch.
+
 `pi-ai`'s bundled Mistral catalog listed `deepseek-v4-1-flash-1017` as
 text-only. Rakazo then rejected image sends with "This model cannot read
 images." even though Mistral's docs (and the OpenRouter catalog entry) allow
