@@ -1,4 +1,29 @@
-> **Fork notice:** this is a fork of [elie222/rakazo](https://github.com/elie222/rakazo) with mobile server-switching changes built by Muse. See [FORK.md](FORK.md) for what changed. Licensed under Apache 2.0 like the original.
+> **Fork notice:** this is a fork of [elie222/rakazo](https://github.com/elie222/rakazo) by the Rakazo authors, maintained by We Live This Way. See [FORK.md](FORK.md) for what changed. Licensed under Apache 2.0 like the original. Not affiliated with the Rakazo project.
+
+## Download & install (We Live This Way fork)
+
+**[⬇️ All downloads: latest release](https://github.com/We-Live-This-Way/muse-rakazo-fork/releases/latest)**
+
+**Android app** — [`rakazo-fork-1.0.22-14.apk`](https://github.com/We-Live-This-Way/muse-rakazo-fork/releases/download/wltw-2026.11.29/rakazo-fork-1.0.22-14.apk) (arm64 phones)
+
+1. Open the link on your phone, allow installs from your browser, and install.
+2. It installs **next to** the official app (package `com.welivethisway.rakazo`, its own signing key).
+3. On the sign-in screen, enter your server. Saved servers, one-tap switching, and the context meter are built in.
+
+The APK is built from the [`forge/token-meter`](https://github.com/We-Live-This-Way/muse-rakazo-fork/tree/forge/token-meter) branch (server switching plus the always-visible context meter).
+
+**Server** (brevity rule, DeepSeek V4.1 Flash vision fix, agent wake from chat hubs) — build it from this branch (`muse-v1.0.20`) with Docker Compose:
+
+```bash
+git clone -b muse-v1.0.20 https://github.com/We-Live-This-Way/muse-rakazo-fork.git
+cd muse-rakazo-fork
+cp .env.example .env   # fill in the secrets listed in docs/self-host.md (Docker Compose section)
+docker compose --env-file .env -f infra/compose/docker-compose.yml up --build
+```
+
+Then open http://127.0.0.1:5173. To let a chat hub wake a bot when it's @mentioned, see [docs/agent-wake.md](docs/agent-wake.md). Already running Rakazo? Read [docs/WLTW-CHANGES.md](docs/WLTW-CHANGES.md) and [docs/self-host-upgrading.md](docs/self-host-upgrading.md) first, and back up your database. There is no prebuilt Docker image for this fork yet; the official images (`ghcr.io/elie222/rakazo/app`) do not include these changes.
+
+---
 
 # Rakazo
 
