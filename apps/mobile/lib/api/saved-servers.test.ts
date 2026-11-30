@@ -36,7 +36,7 @@ beforeEach(async () => {
     store.delete(key);
   });
   await loadSavedServers();
-  // The first load seeds Maushaus; these tests start from an empty list. The seed marker stays
+  // The first load seeds the home server; these tests start from an empty list. The seed marker stays
   // written, so removing the entry does not resurrect it.
   await removeSavedServer(MAUSHAUS_API_BASE);
 });

@@ -234,7 +234,7 @@ describe("per-server sessions", () => {
     for (const apiBase of [
       "http://127.0.0.1:3100",
       "https://rakazo.example.com",
-      "http://100.97.235.102:3100",
+      "http://100.64.0.10:3100",
       "https://second-server.example:8443",
     ]) {
       expect(sessionKeyFor(apiBase)).toMatch(/^[\w.-]+$/);

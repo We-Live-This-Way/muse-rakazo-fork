@@ -6,11 +6,11 @@
 
 - On a fresh install the Server screen opened on `http://127.0.0.1:3100`
   (the upstream loopback default, unreachable from a phone) instead of
-  the seeded Maushaus server. First launch now opens Maushaus and
-  remembers it, so a relaunch stays on Maushaus. Returning devices keep
+  the seeded home server. First launch now opens the home server and
+  remembers it, so a relaunch stays on the home server. Returning devices keep
   the server they were on; a restart still restores it.
 - Every server switch failed with "Could not save the previous server
-  session", even tapping the Maushaus row. Root cause: the per-origin
+  session", even tapping the home-server row. Root cause: the per-origin
   session key was `rakazo.session_token:` plus the server URL, and
   SecureStore only allows letters, digits, `.`, `-`, `_` in a key, so
   every read and write of a per-origin token threw on a real device. The
@@ -21,15 +21,15 @@
   legacy global key migration is untouched.
 - The test SecureStore mock now enforces the real key rule, so a bad key
   fails in tests the way it fails on a device.
-- Regression tests: first launch opens Maushaus, remembers it across a
+- Regression tests: first launch opens the home server, remembers it across a
   relaunch, and switches with no previous session; session keys stay
-  inside SecureStore's alphabet for loopback, Maushaus, LAN and
+  inside SecureStore's alphabet for loopback, the home server, LAN and
   second-server origins, and two servers get different keys.
 
 ### Known wart
 
 - "Use default server" still restores the upstream loopback default
-  (`http://127.0.0.1:3100`), not Maushaus. The first-launch default and
+  (`http://127.0.0.1:3100`), not the home server. The first-launch default and
   the reset default disagree until that is aligned.
 
 ### Build info
@@ -77,7 +77,7 @@
   global key.
 - Per-server Space memory; each server's last Space is restored on return.
 - Saved servers: optional labels (label as row title, host as value).
-  Labeled default servers can be pinned. Maushaus is pre-filled once on
+  Labeled default servers can be pinned. The home server is pre-filled once on
   first launch.
 - Settings gains a Server row opening the server screen.
 - Unsent messages wait for their server across a switch instead of being
@@ -97,7 +97,7 @@
   disabled (see Build notes below). The Expo 58 libraries are built to run
   on devices up to API 36, but only installing and running the APK on a
   phone proves no library calls an API 37 symbol unguarded.
-- Install, launch, sign-in to Maushaus and to the laptop server, and the
+- Install, launch, sign-in to the home server and to the laptop server, and the
   LAN cleartext flag in a release build still need a phone to confirm.
 
 ### Build info
@@ -138,7 +138,7 @@
   saved at `~/workspace/rakazo-fork-build/gradle-build.sh` with the
   successful build log next to it. It sets the egress proxy and a
   truststore holding the sandbox CA, uses JDK 17 and
-  `GRADLE_USER_HOME=/home/hatch/.gradle` (persistent disk; `/root` is
+  `GRADLE_USER_HOME=~/.gradle` (persistent disk; `/root` is
   wiped by runtime restarts), and runs Gradle with `--max-workers=1` and
   `-Xmx1536m`: the parallel build was killed by the system out-of-memory
   killer, so the build runs serially.

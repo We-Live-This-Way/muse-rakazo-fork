@@ -116,7 +116,7 @@ export async function loadApiBase() {
     // SecureStore is unavailable in some test / web hosts.
   }
   // First launch: no server was ever stored and the list was never seeded, so open the
-  // pre-filled Maushaus server and remember it. The loopback default is unreachable
+  // pre-filled home server and remember it. The loopback default is unreachable
   // from a phone, and the Server screen shows whichever server is current. A device
   // that launched before keeps its server, so a restart still restores it.
   if (!storedEndpoint && !(await savedServersSeeded())) {

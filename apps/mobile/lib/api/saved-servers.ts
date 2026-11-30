@@ -4,7 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import { defaultApiBase, normalizeApiBase } from "./endpoint";
 
 const SAVED_SERVERS_KEY = "rakazo.saved_servers";
-/** Written once the Maushaus entry has been seeded, so removing it never resurrects it. */
+/** Written once the home-server entry has been seeded, so removing it never resurrects it. */
 const SAVED_SERVERS_SEEDED_KEY = "rakazo.saved_servers_seeded";
 export const MAX_SAVED_SERVERS = 5;
 /** A label longer than this is truncated, not dropped. */
@@ -15,7 +15,7 @@ export const MAUSHAUS_LABEL = "Home server";
 
 /**
  * A server the device has used before, with the custom headers it was configured with. `label`
- * is a display name the fork sets for a server (Maushaus); entries without one show their host.
+ * is a display name the fork sets for a server (the home server); entries without one show their host.
  */
 export type SavedServer = { apiBase: string; headers: Record<string, string>; label?: string };
 
@@ -104,7 +104,7 @@ async function readSavedServers(): Promise<void> {
 }
 
 /**
- * Seeds the list with Maushaus the first time it is read with no stored list. The marker is a
+ * Seeds the list with the home server the first time it is read with no stored list. The marker is a
  * separate key because an empty list deletes the list key, so "key absent" recurs after the user
  * removes the last entry and cannot by itself tell "never seeded" from "removed everything".
  * A failed seed write leaves the marker unwritten, so a later load retries.

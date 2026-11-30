@@ -123,13 +123,13 @@ describe("mobile API server and Space selection", () => {
     await selectSpace("");
   });
 
-  it("opens the seeded Maushaus server on a fresh install and switches with no previous session", async () => {
+  it("opens the seeded home server on a fresh install and switches with no previous session", async () => {
     const store = new Map<string, string>();
     mockSecureStore(store);
     await loadApiBase();
     expect(currentApiBase()).toBe(MAUSHAUS_API_BASE);
     expect(store.get("rakazo.api_base")).toBe(MAUSHAUS_API_BASE);
-    // A relaunch still opens Maushaus: the first launch remembered it.
+    // A relaunch still opens the home server: the first launch remembered it.
     await loadApiBase();
     expect(currentApiBase()).toBe(MAUSHAUS_API_BASE);
 

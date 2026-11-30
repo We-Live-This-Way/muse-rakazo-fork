@@ -2,7 +2,7 @@
 
 Server-side changes kept in `We-Live-This-Way/muse-rakazo-fork`, on the default
 branch `muse-v1.0.20`. They are not in upstream `elie222/rakazo`. Building or
-upgrading maushaus from this fork's default branch already includes both; do
+upgrading the server from this fork's default branch already includes both; do
 not re-apply the old local diffs.
 
 ## 1. Brevity system prompt
@@ -51,31 +51,31 @@ Files:
 - `packages/adapters/src/runtime/pi/models/pi-model-compat.ts`
 - `packages/adapters/src/runtime/pi/models/pi-model-compat.test.ts`
 
-This is the same override that lived as uncommitted local edits on maushaus
-(`/home/court/rakazo-src`). After an upgrade from this fork, those dirty files
+This is the same override that lived as uncommitted local edits on the server
+(`~/rakazo-src`). After an upgrade from this fork, those dirty files
 are no longer required.
 
-## How maushaus upgrades from this fork without losing these changes
+## Upgrading an existing server from this fork without losing these changes
 
-Maushaus runs Compose from `/home/court/rakazo/docker-compose.images.yml` with
+The example server runs Compose from `~/rakazo/docker-compose.images.yml` with
 a locally built `rakazo/app:<tag>` image (not a pulled upstream tag).
 Auto-updates are pinned (`pull_policy: missing` on the app image, and
 `RAKAZO_AUTO_UPDATE_INTERVAL_HOURS=0`). Leave those pins in place.
 
-This is a large jump from the current maushaus source (`ce9b109` plus local
+This can be a large jump from an older server source (`ce9b109` plus local
 patches) to this fork. Expect database migrations. Do not do this casually
 during a live chat-heavy period. Do not touch the running stack until you are
 ready, and never `docker compose down -v` or wipe volumes.
 
-1. Take a fresh backup the same way as `/home/court/rakazo-backups/20261129-1359-brevity/`
+1. Take a fresh backup (for example into `~/rakazo-backups/<date>/`)
    (database dump, compose file, `.env` copy kept private, bot inventory, and
    current image tag). Confirm row counts.
 2. Check out this repository at the default branch (or the merge commit that
    added these changes):
 
    ```bash
-   git clone https://github.com/We-Live-This-Way/muse-rakazo-fork.git /home/court/rakazo-src-fork
-   cd /home/court/rakazo-src-fork
+   git clone https://github.com/We-Live-This-Way/muse-rakazo-fork.git ~/rakazo-src-fork
+   cd ~/rakazo-src-fork
    git checkout muse-v1.0.20
    git pull --ff-only
    ```
@@ -84,24 +84,24 @@ ready, and never `docker compose down -v` or wipe volumes.
    `packages/adapters/src/runtime/runtime.prompt.ts`, and the
    `deepseek-v4-1-flash-1017` override in
    `packages/adapters/src/runtime/pi/models/pi-model-compat.ts`). Do **not**
-   copy or re-apply `/home/court/rakazo-src`'s dirty `pi-model-compat` files or
+   copy or re-apply `~/rakazo-src`'s dirty `pi-model-compat` files or
    the old brevity patch.
 3. Build a new local app image from that checkout, tagged uniquely
    (for example `rakazo/app:fork-<shortsha>`), using the same local Docker
    build you used for `rakazo/app:brevity-20261129b`. Do not retag over the
    live tag until you have a rollback image.
-4. In `/home/court/rakazo/.env`, keep `RAKAZO_IMAGE=rakazo/app` and set
+4. In `~/rakazo/.env`, keep `RAKAZO_IMAGE=rakazo/app` and set
    `RAKAZO_IMAGE_TAG` to the new tag. Keep `RAKAZO_AUTO_UPDATE_INTERVAL_HOURS=0`.
    Keep `pull_policy: missing` in `docker-compose.images.yml`. Review
    `docs/self-host-upgrading.md` for migrations (including
    `POSTGRES_APP_PASSWORD` if this fork's compose expects it). The live
-   maushaus database is Postgres 16; this fork's images compose file also
+   server's database is Postgres 16; this fork's images compose file also
    stays on Postgres 16 — do not run the Postgres 18 upgrade script unless
    you deliberately plan that migration.
 5. Roll the app containers without rebuilding or tearing down volumes:
 
    ```bash
-   cd /home/court/rakazo
+   cd ~/rakazo
    docker compose -f docker-compose.images.yml up -d --no-deps --no-build migrate
    # wait until migrate exits 0, then:
    docker compose -f docker-compose.images.yml up -d --no-deps --no-build \

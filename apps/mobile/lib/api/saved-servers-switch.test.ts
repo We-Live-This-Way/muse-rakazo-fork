@@ -51,7 +51,7 @@ beforeEach(async () => {
   await resetApiBase();
   store.clear();
   await loadSavedServers();
-  // The first load seeds Maushaus; the switch tests below start from an empty list. The seed
+  // The first load seeds the home server; the switch tests below start from an empty list. The seed
   // marker stays written, so removing the entry does not resurrect it.
   await removeSavedServer(MAUSHAUS_API_BASE);
 });
@@ -138,7 +138,7 @@ describe("saved servers across a server switch", () => {
 
   it("keeps a label on the server it left and the server it returns to", async () => {
     store.clear();
-    await loadSavedServers(); // Seeds Maushaus with its label, as a fresh install has it.
+    await loadSavedServers(); // Seeds the home server with its label, as a fresh install has it.
     await saveApiBase(MAUSHAUS_API_BASE, {});
     await saveApiBase(TWO, {});
     expect(savedServers()).toEqual([
@@ -152,7 +152,7 @@ describe("saved servers across a server switch", () => {
     ]);
   });
 
-  it("seeds Maushaus on a fresh store and writes the seed marker", async () => {
+  it("seeds the home server on a fresh store and writes the seed marker", async () => {
     store.clear();
     await loadSavedServers();
     expect(savedServers()).toEqual([
@@ -162,7 +162,7 @@ describe("saved servers across a server switch", () => {
     expect(store.get("rakazo.saved_servers_seeded")).toBe("1");
   });
 
-  it("does not resurrect Maushaus after it is removed", async () => {
+  it("does not resurrect the home server after it is removed", async () => {
     store.clear();
     await loadSavedServers();
     expect(await removeSavedServer(MAUSHAUS_API_BASE)).toBe(true);

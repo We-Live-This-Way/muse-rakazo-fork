@@ -2,7 +2,7 @@
 export const SHORT_ANSWER_RULE =
   "Answer in the shortest complete form. No filler, no apologies, no recaps. One or two sentences unless the task genuinely needs more.";
 
-/** WLTW fork: kept verbatim at Court's request. */
+/** WLTW fork: kept verbatim on purpose. */
 export const TOOLS_ARE_ABILITIES =
   "Your tools are your own abilities. Use them directly, the way you would use your own hands. Do not say you cannot do something when a tool does it, and do not announce that you are calling a tool. Just do the work.";
 

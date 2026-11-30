@@ -41,8 +41,8 @@ required, and the Server screen is reachable only from the sign-in screen.
 | D-4 | Space selection: single live slot (`rakazo.space_id`) plus a per-server map `rakazo.server_spaces` (`{origin: spaceId}`) | Mirrors how the token works. The map is the parked memory; the live slot is what the rest of the app already reads. |
 | D-5 | Verified scope stays a single slot (`rakazo.integrations-scope`). A switch re-verifies with one `me` call | The slot already stores `apiBase` and the token, and `loadVerifiedScope()` already rejects a token mismatch, so it self-heals. Per-origin scope keys are an optional follow-up, not required. |
 | D-6 | Fork identity: package `com.welivethisway.rakazo`, version `1.0.19`, `versionCode` 11, own EAS project, OTA repointed to the fork project (or disabled, see open question O-1) | Installing alongside the official app is a side benefit. The OTA repoint is the single most important identity item: forgetting it lets upstream silently replace the fork. |
-| D-7 | Default server is Maushaus via `EXPO_PUBLIC_API_URL`; the saved-servers default-exclusion is relaxed only for labeled entries | Otherwise the pre-filled Maushaus row would be dropped by `parseSavedServers()` and refused by `recordSavedServer()`, and switching away from Maushaus could never record it back. |
-| D-8 | Pre-fill is seeded once, guarded by a marker key, never re-seeded after the user removes it | Without the marker, removing the last entry deletes the list key, and the next load would resurrect Maushaus. |
+| D-7 | Default server is the home server via `EXPO_PUBLIC_API_URL`; the saved-servers default-exclusion is relaxed only for labeled entries | Otherwise the pre-filled home-server row would be dropped by `parseSavedServers()` and refused by `recordSavedServer()`, and switching away from the home server could never record it back. |
+| D-8 | Pre-fill is seeded once, guarded by a marker key, never re-seeded after the user removes it | Without the marker, removing the last entry deletes the list key, and the next load would resurrect the home server. |
 
 ## 1. Fork identity
 
@@ -113,9 +113,9 @@ Do not rely on that alone; repoint or disable anyway.
   - `EXPO_PUBLIC_API_URL` is REQUIRED for release profiles (`production`,
     `android-apk`, `diagnostic` all throw without it, and it must be
     `https:`). Set it in the EAS production environment to
-    `https://rakazo.example.com`. That makes Maushaus the
+    `https://rakazo.example.com`. That makes the home server the
     default server (`defaultApiBase()` in `endpoint.ts` derives from it),
-    so a fresh install opens Maushaus sign-in directly. This interacts
+    so a fresh install opens the home server sign-in directly. This interacts
     with the saved-servers default-exclusion; see D-7 and section 5.
   - `GOOGLE_SERVICES_JSON` is optional in code (it only sets
     `android.googleServicesFile` when present), but without the fork's own
@@ -127,7 +127,7 @@ Do not rely on that alone; repoint or disable anyway.
   - `SENTRY_AUTH_TOKEN` is optional; skip it for the fork unless the operator
     wants fork crash reporting.
 - `passkeyRpId()` derives the passkey relying-party id from
-  `EXPO_PUBLIC_API_URL`, so passkeys work on Maushaus. The app already
+  `EXPO_PUBLIC_API_URL`, so passkeys work on the home server. The app already
   hides passkeys on other servers at runtime (comment in `app.config.ts`),
   so the laptop server simply offers no passkey sign-in. No change.
 
@@ -175,7 +175,7 @@ function sessionKeyFor(apiBase: string): string {
 Example keys:
 
 - `rakazo.session_token:https://rakazo.example.com`
-- `rakazo.session_token:http://100.97.235.102:3100` (laptop over Tailscale;
+- `rakazo.session_token:http://100.64.0.10:3100` (laptop over Tailscale;
   the exact laptop origin is whatever the user enters and `normalizeApiBase`
   returns; do not hard-code it anywhere)
 
@@ -554,7 +554,7 @@ verified by reading. Do not assume; check `lib/thread/send/`.
 ```ts
 /** A server the device has used before, with the custom headers it was
  * configured with. `label` is a display name the fork sets for a server
- * (Maushaus); entries without one show their host, as before. */
+ * (the home server); entries without one show their host, as before. */
 export type SavedServer = {
   apiBase: string;
   headers: Record<string, string>;
@@ -643,7 +643,7 @@ existing "AI data sharing" row, reusing `SettingsRow` with a chevron:
 
 ## 5. Pre-fill
 
-Seed the saved-servers list with Maushaus on first launch. Do NOT pre-fill
+Seed the saved-servers list with the home server on first launch. Do NOT pre-fill
 the laptop server anywhere: no entry, no hard-coded laptop URL or host in
 code, and no default for it.
 
@@ -658,12 +658,12 @@ Mechanics (`lib/api/saved-servers.ts`, inside `readSavedServers()` /
 
 - When the stored `rakazo.saved_servers` value is absent (`null`, key never
   written) AND the seed marker is absent, persist the default list
-  `[{Maushaus entry}]` and write the marker. The marker is a separate key,
+  `[{home-server entry}]` and write the marker. The marker is a separate key,
   e.g. `rakazo.saved_servers_seeded` = `"1"`, because an empty list deletes
   the list key (`persist()` deletes the key when the list is empty), so
   "key absent" recurs after the user removes the last entry and cannot by
   itself distinguish "never seeded" from "user removed everything". Without
-  the marker, removing Maushaus would resurrect it on the next load.
+  the marker, removing the home server would resurrect it on the next load.
 - When the stored value exists (even if damaged or `[]`), never seed. A
   damaged value parses to `[]` today and stays `[]`; do not overwrite it
   with the seed.
@@ -672,17 +672,17 @@ Mechanics (`lib/api/saved-servers.ts`, inside `readSavedServers()` /
   list. Seeding is a list write like any other: if the write fails, the
   list stays empty and the marker is not written, so a later load retries.
 - Interaction with D-7: the seed entry's `apiBase` equals
-  `defaultApiBase()` (Maushaus is the default via `EXPO_PUBLIC_API_URL`,
+  `defaultApiBase()` (the home server is the default via `EXPO_PUBLIC_API_URL`,
   section 1.3), so it survives `parseSavedServers()` only because of the
   labeled-default relaxation in section 4.1. If that relaxation is rejected
   in review, the fallback is to leave `EXPO_PUBLIC_API_URL` unset as a
   default (not possible for release builds, which throw without it) or to
-  accept that the Maushaus row only appears after the first switch away and
+  accept that the home-server row only appears after the first switch away and
   back. The relaxation is therefore part of the pre-fill, not optional.
-- When the user later switches away from Maushaus, `rememberServers()`
+- When the user later switches away from the home server, `rememberServers()`
   records it with `keepHeaders: true`; the label is preserved by the
   keep-existing-label rule in section 4.1. When the user switches TO
-  Maushaus, `recordSavedServer()` without a label keeps the existing label.
+  the home server, `recordSavedServer()` without a label keeps the existing label.
   The label therefore survives round trips without any label-editing UI.
 - No label-editing UI is in scope. A server the user types by hand gets no
   label and shows its host, as today. Label editing is a follow-up if the operator
@@ -818,18 +818,18 @@ New tests to add in this file:
 
 ### 6.3 `lib/api/saved-servers-switch.test.ts` (extend)
 
-- Labels survive a switch: switch A (labeled Maushaus) to B and back;
+- Labels survive a switch: switch A (labeled "Home server") to B and back;
   `savedServers()` still carries `{apiBase: A, headers, label: "Home server"}`
   at the top after returning.
 - Label preserved when re-recording without a label: `recordSavedServer(A,
   headers)` on an entry that already has a label keeps the label.
 - Labeled default server is listed: with `defaultApiBase()` set to the
-  Maushaus origin (or by stubbing the default), an entry for it WITH a
+  the home server origin (or by stubbing the default), an entry for it WITH a
   label survives `loadSavedServers()`; the same entry WITHOUT a label is
   dropped (existing behavior preserved).
-- Pre-fill: fresh store (no list key, no marker) loads to the Maushaus
+- Pre-fill: fresh store (no list key, no marker) loads to the home server
   entry; the store then holds the list key and the marker key.
-- Pre-fill does not resurrect: remove the Maushaus entry (long-press
+- Pre-fill does not resurrect: remove the home-server entry (long-press
   Remove path, `removeSavedServer`), reload; the list stays empty and the
   marker key is present.
 - Pre-fill does not overwrite: a stored damaged list stays `[]` (existing
@@ -854,20 +854,20 @@ New tests to add in this file:
 ### 6.6 Manual verification (on device, after build)
 
 - Install the fork APK alongside the official app; both launch.
-- Sign in on Maushaus; switch to the laptop server from Settings, Server;
+- Sign in on the home server; switch to the laptop server from Settings, Server;
   sign in there; switch back from Settings, Server; no sign-in prompt.
 - Kill the app mid-switch (airplane mode during the switch is the cheap
   approximation) and relaunch; the app opens on one server or the other
   with that server's session intact, never signed out of both.
-- Sign out while on Maushaus; the laptop session still works after
-  switching to it. Sign back in on Maushaus; the laptop session is still
+- Sign out while on the home server; the laptop session still works after
+  switching to it. Sign back in on the home server; the laptop session is still
   intact.
-- Leave Maushaus parked for a day, switch back; session resumes (inside
+- Leave the home server parked for a day, switch back; session resumes (inside
   the 7-day window).
 - Push: with the app on the laptop server, trigger a notification from
-  Maushaus and from the laptop server; record which arrives (see O-5).
-- Confirm the Server screen while signed in shows the Maushaus row labeled
-  "Maushaus" with the host underneath, and the laptop row with its host
+  the home server and from the laptop server; record which arrives (see O-5).
+- Confirm the Server screen while signed in shows the home-server row labeled
+  "Home server" with the host underneath, and the laptop row with its host
   only.
 
 ## 7. Risks and open questions
@@ -903,7 +903,7 @@ New tests to add in this file:
   the operator should know it is not "signed in forever".
 - R-9, laptop reachability (from SCOPE.md, not re-verified here): the
   laptop Rakazo API was bound to `127.0.0.1` only. The phone needs
-  `http://100.97.235.102:3100` over Tailscale, not `localhost`. Verify the
+  `http://100.64.0.10:3100` over Tailscale, not `localhost`. Verify the
   bind address before building; if it only listens on loopback, the laptop
   side needs its bind changed first, or multi-server is unusable in
   practice.
