@@ -160,6 +160,7 @@ import type { SpaceDeletionDeps } from "./spaces/space-deletion.js";
 import { afterSpaceDeparture } from "./spaces/space-departure.js";
 import { cspReportRoutes } from "./telemetry/csp-report.js";
 import { monitoringRoutes } from "./telemetry/monitoring.js";
+import { mountAgentWakeRoutes } from "./webhooks/agent-wake.js";
 import { mountWebhookHttpRoutes } from "./webhooks/webhook.js";
 
 // A stop that hands runs back is allowed 30 seconds before the process is killed.
@@ -866,6 +867,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   meetingMedia?.mount(app);
   if (meetingCalendar) mountMeetingCalendarHttp(app, meetingCalendar, sessionActor);
   mountWebhookHttpRoutes(app, { prisma, secrets, events, jobs });
+  mountAgentWakeRoutes(app, { prisma, secrets, events, jobs });
   if (env.inboundEmail) {
     mountEmailInboundRoute(app, {
       prisma,

@@ -117,3 +117,20 @@ ready, and never `docker compose down -v` or wipe volumes.
 
 Do not change cloudflared, do not reboot, and do not recreate the computer
 containers unless that is a separate, planned step.
+
+## 3. Agent wake from a chat hub
+
+`POST /api/v1/bots/:botId/wake` wakes the bot itself when someone mentions it
+in a chat hub. The prompt carries who mentioned it, in which room, and what
+they said, and it uses the bot's webhook key. You turn it on per bot with
+**Agent wake from a chat hub** in the bot's settings (off by default). The
+reply comes back in the response, from a status `GET`, or through a signed
+callback. See [agent-wake.md](agent-wake.md).
+
+Files:
+
+- `apps/api/src/webhooks/agent-wake.ts`, `agent-wake.prompt.ts` (+ tests)
+- `packages/db/prisma/migrations/20261231190000_bot_agent_wake`
+- `packages/contracts/src/bots/bot.ts`, `packages/db/src/bots/bot-repository.ts`,
+  `apps/api/src/routes/bots.ts`, `apps/api/src/app.ts`
+- `apps/web/src/pages/shell/bots/bot-panel.tsx`
